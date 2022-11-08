@@ -1,5 +1,6 @@
-#!/usr/bin/env -S NODE_OPTIONS="--napi-modules" node
+#!/usr/bin/env -S NODE_OPTIONS="--napi-modules --max-old-space-size=8096" node
 
+"use strict;"
 // process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 const CGI_ENV = {
   ...process.env
@@ -644,6 +645,10 @@ process.on('uncaughtException', function (error) {
  When the process exists make sure to save any session data back to the file.
 */
 process.on('exit', function (code) {
+  if (global.gc) {
+    global.gc();
+    console.error('memory cleared...');
+  }
   // if(code) log.write('error: '+"");
 });
 
@@ -707,8 +712,28 @@ if (module.parent != null) {
       //log.write("\nenv=>"+JSON.stringify(process.env, null, 4));
       // log.write("\nip=>" + cgiNodeContext.request.ip + ", url=> " + cgiNodeContext.request.url.path);
       // log.write("\nreqBody=> " + cgiNodeContext.request.rawBody);
+      log.write("\nrel=> " + body.rel);
+      let cgiScript = `\
+      process.stdout.write(require('${path.resolve(process.env.PATH_TRANSLATED)}').getResponse());\
+      `;
+      let encrypedUrl = process.env.PATH_TRANSLATED;
+      log.write("\nencrypedUrl=> " + encrypedUrl);
+      let qryString = process.env.QUERY_STRING;
+      log.write("\nqryString=> " + qryString);
+      if (encrypedUrl.indexOf("logincgi.node") != -1 ||
+        encrypedUrl.indexOf("opn.node") != -1 ) {
+          // let credentials = body.ldparam;
+        // log.write("\nrequest.headers=> " + JSON.stringify(cgiNodeContext.request.headers));
+        // log.write("\nrequest.server=> " + JSON.stringify(cgiNodeContext.request.server));
+        // log.write("\nprocess.env=> " + JSON.stringify(process.env));
+        let credentials = process.env['HTTP_AUTHORIZATION'].split("Basic ")[1];
+        let encData = Buffer.from(credentials, 'base64').toString('ascii');
+          encData = JSON.parse(encData);
+        process.env.QUERY_STRING = qryString+"&"+Queryparser.stringify(encData);
+        log.write("\nencData=> " + encData);
+      }
 
-      let cgiexec = `NODE_OPTIONS="--napi-modules" node -p "require('${path.resolve(process.env.PATH_TRANSLATED)}').getResponse();"`;
+      let cgiexec = `NODE_OPTIONS="--max-old-space-size=8096 --napi-modules" node -e "${cgiScript}"`;
       let exclude = [
         '/cgi-bin/ipset.node',
         '/cgi-bin/upload.node',
