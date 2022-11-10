@@ -713,27 +713,24 @@ if (module.parent != null) {
       // log.write("\nip=>" + cgiNodeContext.request.ip + ", url=> " + cgiNodeContext.request.url.path);
       // log.write("\nreqBody=> " + cgiNodeContext.request.rawBody);
       log.write("\nrel=> " + body.rel);
-      let cgiScript = `\
-      process.stdout.write(require('${path.resolve(process.env.PATH_TRANSLATED)}').getResponse());\
-      `;
       let encrypedUrl = process.env.PATH_TRANSLATED;
-      log.write("\nencrypedUrl=> " + encrypedUrl);
+      // log.write("\nencrypedUrl=> " + encrypedUrl);
       let qryString = process.env.QUERY_STRING;
-      log.write("\nqryString=> " + qryString);
+      // log.write("\nqryString=> " + qryString);
       if (encrypedUrl.indexOf("logincgi.node") != -1 ||
-        encrypedUrl.indexOf("opn.node") != -1 ) {
-          // let credentials = body.ldparam;
+        encrypedUrl.indexOf("opn.node") != -1) {
+        // let credentials = body.ldparam;
         // log.write("\nrequest.headers=> " + JSON.stringify(cgiNodeContext.request.headers));
         // log.write("\nrequest.server=> " + JSON.stringify(cgiNodeContext.request.server));
         // log.write("\nprocess.env=> " + JSON.stringify(process.env));
         let credentials = process.env['HTTP_AUTHORIZATION'].split("Basic ")[1];
         let encData = Buffer.from(credentials, 'base64').toString('ascii');
-          encData = JSON.parse(encData);
-        process.env.QUERY_STRING = qryString+"&"+Queryparser.stringify(encData);
-        log.write("\nencData=> " + encData);
+        encData = JSON.parse(encData);
+        process.env.QUERY_STRING = qryString + "&" + Queryparser.stringify(encData);
+        // log.write("\nencData=> " + encData);
       }
 
-      let cgiexec = `NODE_OPTIONS="--max-old-space-size=8096 --napi-modules" node -e "${cgiScript}"`;
+      let cgiexec = `NODE_OPTIONS="--napi-modules --max-old-space-size=8096" node -p "require('${path.resolve(process.env.PATH_TRANSLATED)}').getResponse();"`;
       let exclude = [
         '/cgi-bin/ipset.node',
         '/cgi-bin/upload.node',
@@ -773,73 +770,73 @@ if (module.parent != null) {
       //     responseData += chunk;
       //   });
       //   stdout.on('end', () => {
-          let resData = result.toString().split("\r\n\r\n");
-          let contentType = resData.shift();
-          // log.write("\nresponseData=> " + responseData);
-          if (contentType) {
-            let headerName = (contentType?.split(":")[0] || "").toLocaleLowerCase().trim();
-            let headerValue = (contentType?.split(":")[1] || "").toLocaleLowerCase().trim();
-            // log.write("\nresData=> " + resData.length)
-            resData = resData[0];
+      let resData = result.toString().split("\r\n\r\n");
+      let contentType = resData.shift();
+      // log.write("\nresponseData=> " + responseData);
+      if (contentType) {
+        let headerName = (contentType?.split(":")[0] || "").toLocaleLowerCase().trim();
+        let headerValue = (contentType?.split(":")[1] || "").toLocaleLowerCase().trim();
+        // log.write("\nresData=> " + resData.length)
+        resData = resData[0];
 
-            if (headerName == "content-type") {
-              cgiNodeContext.response.set({
-                "Content-Type": headerValue
-              });
-            }
-            if (resData != "") {
-              // resData = Buffer.from(resData.trim(), 'ascii').toString('ascii');
-              if (process.env.PATH_TRANSLATED.indexOf("resetPwd.node") != -1 || (process.env.PATH_TRANSLATED.indexOf("process.node") != -1 && body.rel == 'cusr')) {
-                let res = resData.indexOf("\t") != -1 ? resData.split("\t")[1].trim() : JSON.parse(resData).pdfName;
-                // res = res.trim();
-                if (res == "") {} else {
-                  let html_name = "/var/prism/www/report/rep_html/" + res + ".html";
-                  let pdf_sample = "/var/prism/www/report/rep_html/" + res + ".pdf";
-                  let pdf_file = "/var/prism/www/editor/usrpwdPdf/" + res + ".pdf";
+        if (headerName == "content-type") {
+          cgiNodeContext.response.set({
+            "Content-Type": headerValue
+          });
+        }
+        if (resData != "") {
+          // resData = Buffer.from(resData.trim(), 'ascii').toString('ascii');
+          if (process.env.PATH_TRANSLATED.indexOf("resetPwd.node") != -1 || (process.env.PATH_TRANSLATED.indexOf("process.node") != -1 && body.rel == 'cusr')) {
+            let res = resData.indexOf("\t") != -1 ? resData.split("\t")[1].trim() : JSON.parse(resData).pdfName;
+            // res = res.trim();
+            if (res == "") { } else {
+              let html_name = "/var/prism/www/report/rep_html/" + res + ".html";
+              let pdf_sample = "/var/prism/www/report/rep_html/" + res + ".pdf";
+              let pdf_file = "/var/prism/www/editor/usrpwdPdf/" + res + ".pdf";
 
-                  Prince()
-                    .inputs(html_name)
-                    .output(pdf_sample)
-                    .execute()
-                    .then(() => {
-                      // response.write("OK: done");
-                      // log.write(pdf_sample + ' Created...\n');
-                      pdftk
-                        .input(pdf_sample)
-                        .cat("2-end")
-                        .output(pdf_file)
-                        .then(async (buffer) => {
-                          // response.write("concatenated successfully.");
-                          await unlink(pdf_sample);
-                          // await createReadStream(html_name).pipe(createWriteStream(BACKUP_FILE));
-                          await unlink(html_name);
-                          // log.write(pdf_file + ' Created...\n');
-                          // await response.write('Created');
-                        }).catch(err => {
-                          // response.write("ERROR: "+ util.inspect(err));
-                          // log.write("ERROR: " + util.inspect(err));
-                        });
-                    }).catch(error => {
-                      // response.write("ERROR: "+ util.inspect(error));
-                      // log.write("ERROR: " + util.inspect(error));
+              Prince()
+                .inputs(html_name)
+                .output(pdf_sample)
+                .execute()
+                .then(() => {
+                  // response.write("OK: done");
+                  // log.write(pdf_sample + ' Created...\n');
+                  pdftk
+                    .input(pdf_sample)
+                    .cat("2-end")
+                    .output(pdf_file)
+                    .then(async (buffer) => {
+                      // response.write("concatenated successfully.");
+                      await unlink(pdf_sample);
+                      // await createReadStream(html_name).pipe(createWriteStream(BACKUP_FILE));
+                      await unlink(html_name);
+                      // log.write(pdf_file + ' Created...\n');
+                      // await response.write('Created');
+                    }).catch(err => {
+                      // response.write("ERROR: "+ util.inspect(err));
+                      // log.write("ERROR: " + util.inspect(err));
                     });
-                }
-
-              }
-
-              // resData = resData.trim();
-              // log.write("\nresData=> " + resData);
-              // if(headerValue.indexOf('json')!=-1) cgiNodeContext.response.json(JSON.parse(resData));
-              // else{
-              resData = Buffer.from(resData.trim());
-              cgiNodeContext.response.write(resData);
-              // cgiNodeContext.response.end();
-              // }
-            } else {
-              cgiNodeContext.response.write("404\t\tUnabletoprocess");
-              // cgiNodeContext.response.end();
+                }).catch(error => {
+                  // response.write("ERROR: "+ util.inspect(error));
+                  // log.write("ERROR: " + util.inspect(error));
+                });
             }
+
           }
+
+          // resData = resData.trim();
+          // log.write("\nresData=> " + resData);
+          // if(headerValue.indexOf('json')!=-1) cgiNodeContext.response.json(JSON.parse(resData));
+          // else{
+          resData = Buffer.from(resData.trim());
+          cgiNodeContext.response.write(resData);
+          // cgiNodeContext.response.end();
+          // }
+        } else {
+          cgiNodeContext.response.write("404\t\tUnabletoprocess");
+          // cgiNodeContext.response.end();
+        }
+      }
       //   });
       //   let errData = '';
       //   stderr.on('data', (chunk) => {
@@ -863,7 +860,7 @@ if (module.parent != null) {
       //   // cgiNodeContext.response.end();
 
       // });
-      
+
     }
 
   };
