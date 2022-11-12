@@ -16,16 +16,27 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "version": "1.0.7",
+  "version": "1.0.8",
   "publishConfig": {
     "registry": "http://npm.prismportfolio.com"
   },
   "publisher": "prism",
-  "maintainers": [{
-    "name": "Prism",
-    "email": "Gitlab.Admin@PrismPortfolio.com"
-  }, {
-    "name": "Jeyaprakash",
-    "email": "Jeyaprakash.Yacobu@PrismPortfolio.com"
-  }]
+  "maintainers": [
+    {
+      "name": "Prism",
+      "email": "Gitlab.Admin@PrismPortfolio.com"
+    },
+    {
+      "name": "Jeyaprakash",
+      "email": "Jeyaprakash.Yacobu@PrismPortfolio.com"
+    },
+    {
+      "name": "Jeyalakshmi",
+      "email": "Lakshmi.Sankar@PrismPortfolio.com"
+    }
+  ],
+  "devDependencies": {
+    "@types/node": "^18.11.9",
+    "@types/react": "^18.0.24"
+  }
 }

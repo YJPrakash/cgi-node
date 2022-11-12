@@ -3,7 +3,7 @@
 ## Usage:
 
 Installing CGI module for apache server work with nodejs as a cgi script.
-```
+```bash
 $ npm install cgi-node
 ```
 
@@ -54,15 +54,15 @@ if(request.method == 'GET'){
 ## Here I include the some examples for simple cgi form request
 
 - Copy the .cgi files into the cgi-bin dir. and also cgi-node.js
-```
+```bash
 $ sudo cp -f hello.cgi /usr/lib/cgi-bin/
 ```
 - Change the modes of cgi files
-```
+```bash
 $ sudo chmod a+x /usr/lib/cgi-bin/hello.cgi
 ```
 - Copy index.html into the var/www/ folder use the following command
-```
+```bash
 $ sudo mkdir /var/www/html/node
 $ sudo cp -f index.html /var/www/html/node/
 ```
