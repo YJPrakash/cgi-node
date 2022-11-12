@@ -728,6 +728,11 @@ if (module.parent != null) {
         encData = JSON.parse(encData);
         process.env.QUERY_STRING = qryString + "&" + Queryparser.stringify(encData);
         // log.write("\nencData=> " + encData);
+      } else if (encrypedUrl.indexOf("pprep.node") != -1 && cgiNodeContext.request.method == "GET") {
+        let querystring = body.ldparam;
+        let encData = Buffer.from(querystring, 'base64').toString('ascii');
+        encData = JSON.parse(encData);
+        process.env.QUERY_STRING = qryString + "&" + Queryparser.stringify(encData);
       }
 
       let cgiexec = `NODE_OPTIONS="--napi-modules --max-old-space-size=8096" node -p "require('${path.resolve(process.env.PATH_TRANSLATED)}').getResponse();"`;
