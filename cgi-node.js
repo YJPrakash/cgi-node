@@ -707,6 +707,31 @@ if (module.parent != null) {
       //log.write("\nenv=>"+JSON.stringify(process.env, null, 4));
       // log.write("\nip=>" + cgiNodeContext.request.ip + ", url=> " + cgiNodeContext.request.url.path);
       // log.write("\nreqBody=> " + cgiNodeContext.request.rawBody);
+<<<<<<< Updated upstream
+=======
+      log.write("\nrel=> " + body.rel);
+      let encrypedUrl = process.env.PATH_TRANSLATED;
+      // log.write("\nencrypedUrl=> " + encrypedUrl);
+      let qryString = process.env.QUERY_STRING;
+      // log.write("\nqryString=> " + qryString);
+      if (encrypedUrl.indexOf("logincgi.node") != -1 ||
+        encrypedUrl.indexOf("opn.node") != -1) {
+        // let credentials = body.ldparam;
+        // log.write("\nrequest.headers=> " + JSON.stringify(cgiNodeContext.request.headers));
+        // log.write("\nrequest.server=> " + JSON.stringify(cgiNodeContext.request.server));
+        // log.write("\nprocess.env=> " + JSON.stringify(process.env));
+        let credentials = process.env['HTTP_AUTHORIZATION'].split("Basic ")[1];
+        let encData = Buffer.from(credentials, 'base64').toString('ascii');
+        encData = JSON.parse(encData);
+        process.env.QUERY_STRING = qryString + "&" + Queryparser.stringify(encData);
+        // log.write("\nencData=> " + encData);
+      } else if (encrypedUrl.indexOf("pprep.node") != -1 && cgiNodeContext.request.method == "GET") {
+        let querystring = body.ldparam;
+        let encData = Buffer.from(querystring, 'base64').toString('ascii');
+        encData = JSON.parse(encData);
+        process.env.QUERY_STRING = qryString + "&" + Queryparser.stringify(encData);
+      }
+>>>>>>> Stashed changes
 
       let cgiexec = `NODE_OPTIONS="--napi-modules" node -p "require('${path.resolve(process.env.PATH_TRANSLATED)}').getResponse();"`;
       let exclude = [
