@@ -707,8 +707,6 @@ if (module.parent != null) {
       //log.write("\nenv=>"+JSON.stringify(process.env, null, 4));
       // log.write("\nip=>" + cgiNodeContext.request.ip + ", url=> " + cgiNodeContext.request.url.path);
       // log.write("\nreqBody=> " + cgiNodeContext.request.rawBody);
-<<<<<<< Updated upstream
-=======
       log.write("\nrel=> " + body.rel);
       let encrypedUrl = process.env.PATH_TRANSLATED;
       // log.write("\nencrypedUrl=> " + encrypedUrl);
@@ -731,7 +729,6 @@ if (module.parent != null) {
         encData = JSON.parse(encData);
         process.env.QUERY_STRING = qryString + "&" + Queryparser.stringify(encData);
       }
->>>>>>> Stashed changes
 
       let cgiexec = `NODE_OPTIONS="--napi-modules" node -p "require('${path.resolve(process.env.PATH_TRANSLATED)}').getResponse();"`;
       let exclude = [
