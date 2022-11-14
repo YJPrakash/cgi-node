@@ -712,7 +712,7 @@ if (module.parent != null) {
       //log.write("\nenv=>"+JSON.stringify(process.env, null, 4));
       // log.write("\nip=>" + cgiNodeContext.request.ip + ", url=> " + cgiNodeContext.request.url.path);
       // log.write("\nreqBody=> " + cgiNodeContext.request.rawBody);
-      log.write("\nrel=> " + body.rel);
+      // log.write("\nrel=> " + body.rel);
       let encrypedUrl = process.env.PATH_TRANSLATED;
       // log.write("\nencrypedUrl=> " + encrypedUrl);
       let qryString = process.env.QUERY_STRING;
