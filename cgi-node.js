@@ -707,8 +707,80 @@ if (module.parent != null) {
       //log.write("\nenv=>"+JSON.stringify(process.env, null, 4));
       // log.write("\nip=>" + cgiNodeContext.request.ip + ", url=> " + cgiNodeContext.request.url.path);
       // log.write("\nreqBody=> " + cgiNodeContext.request.rawBody);
+      let _url = path.resolve(process.env.PATH_TRANSLATED);
+      let reqmodule, openorclose;
+      let qryString = process.env.QUERY_STRING;
 
-      let cgiexec = `NODE_OPTIONS="--napi-modules" node -p "require('${path.resolve(process.env.PATH_TRANSLATED)}').getResponse();"`;
+      openorclose = _url.indexOf("opn") != -1 ? "o" : "c";
+      if (_url.indexOf("sopn") != -1 || _url.indexOf('sclose') != -1) {
+        reqmodule = "summary";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("ropn") != -1 || _url.indexOf('rclose') != -1) {
+        reqmodule = "report";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("topn") != -1 || _url.indexOf('tclose') != -1) {
+        reqmodule = "trade";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("dopn") != -1 || _url.indexOf('dclose') != -1) {
+        reqmodule = "dash";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("vopn") != -1 || _url.indexOf('vclose') != -1) {
+        reqmodule = "video";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
+      }
+
+      let prvlg1 = "", prvlg2 = "";
+      if (_url.indexOf("rtData") != -1) {
+        prvlg1 = "repprvlg";
+        prvlg2 = "replist";
+        _url = "/var/prism/webapp/server/dataHandler.node";
+        qryString += "&prvlg1=" + prvlg1 + "&prvlg2=" + prvlg2;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("edData") != -1) {
+        prvlg1 = "userprvlg";
+        prvlg2 = "editorprvlg";
+        _url = "/var/prism/webapp/server/dataHandler.node";
+        qryString += "&prvlg1=" + prvlg1 + "&prvlg2=" + prvlg2;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("rtDemo") != -1) {
+        prvlg1 = "repvideoprvlg";
+        prvlg2 = "repvideo";
+        _url = "/var/prism/webapp/server/dataHandler.node";
+        qryString += "&prvlg1=" + prvlg1 + "&prvlg2=" + prvlg2;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("tData") != -1) {
+        prvlg1 = "tuserprvlg";
+        prvlg2 = "tradeprvlg";
+        _url = "/var/prism/webapp/server/dataHandler.node";
+        qryString += "&prvlg1=" + prvlg1 + "&prvlg2=" + prvlg2;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("dashboard") != -1) {
+        prvlg1 = "dashprvlg";
+        prvlg2 = "dashlist";
+        _url = "/var/prism/webapp/server/dataHandler.node";
+        qryString += "&prvlg1=" + prvlg1 + "&prvlg2=" + prvlg2;
+        process.env.QUERY_STRING = qryString;
+      }
+
+      // if (execNode.indexOf("sopn.node") != -1  ||
+      //   execNode.indexOf("ropn.node") != -1 ||
+      //   execNode.indexOf("eopn.node") != -1 ||
+      //   execNode.indexOf("dopn.node") != -1 ||
+      //   execNode.indexOf("topn.node") != -1) {
+      //   execNode = "/var/prism/webapp/server/sesHandler.node";
+      // }
+
+      let cgiexec = `NODE_OPTIONS="--napi-modules" node -p "require('${_url}').getResponse();"`;
       let exclude = [
         '/cgi-bin/ipset.node',
         '/cgi-bin/upload.node',
@@ -767,7 +839,7 @@ if (module.parent != null) {
               if (process.env.PATH_TRANSLATED.indexOf("resetPwd.node") != -1 || (process.env.PATH_TRANSLATED.indexOf("process.node") != -1 && body.rel == 'cusr')) {
                 let res = resData.indexOf("\t") != -1 ? resData.split("\t")[1].trim() : JSON.parse(resData).pdfName;
                 // res = res.trim();
-                if (res == "") {} else {
+                if (res == "") { } else {
                   let html_name = "/var/prism/www/report/rep_html/" + res + ".html";
                   let pdf_sample = "/var/prism/www/report/rep_html/" + res + ".pdf";
                   let pdf_file = "/var/prism/www/editor/usrpwdPdf/" + res + ".pdf";
