@@ -406,7 +406,15 @@ function CgiHttpRequest() {
     self.pathname = self.url.pathname;
 
     self.ip = (function (ip) {
-      return (ip == "::1") ? '127.0.0.1' : ip;
+      // let ip = process.env.REMOTE_ADDR;
+      if (ip == "::1") {
+        ip = "127.0.0.1";
+      }
+      if (ip.indexOf(",") != -1) {
+        ip = ip.split(",")[0];
+      }
+      process.env.REMOTE_ADDR = ip;
+      return ip;
     })(self.server['remote-addr']);
 
     // Finally determine if the method is post and if it is multi-part post data.
