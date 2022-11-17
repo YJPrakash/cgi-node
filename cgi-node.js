@@ -406,7 +406,15 @@ function CgiHttpRequest() {
     self.pathname = self.url.pathname;
 
     self.ip = (function (ip) {
-      return (ip == "::1") ? '127.0.0.1' : ip;
+      // let ip = process.env.REMOTE_ADDR;
+      if (ip == "::1") {
+        ip = "127.0.0.1";
+      }
+      if (ip.indexOf(",") != -1) {
+        ip = ip.split(",")[0];
+      }
+      process.env.REMOTE_ADDR = ip;
+      return ip;
     })(self.server['remote-addr']);
 
     // Finally determine if the method is post and if it is multi-part post data.
@@ -712,7 +720,7 @@ if (module.parent != null) {
       //log.write("\nenv=>"+JSON.stringify(process.env, null, 4));
       // log.write("\nip=>" + cgiNodeContext.request.ip + ", url=> " + cgiNodeContext.request.url.path);
       // log.write("\nreqBody=> " + cgiNodeContext.request.rawBody);
-      log.write("\nrel=> " + body.rel);
+      // log.write("\nrel=> " + body.rel);
       let encrypedUrl = process.env.PATH_TRANSLATED;
       // log.write("\nencrypedUrl=> " + encrypedUrl);
       let qryString = process.env.QUERY_STRING;
