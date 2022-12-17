@@ -754,6 +754,11 @@ if (module.parent != null) {
         _url = "/var/prism/webapp/server/sesHandler.node";
         qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
         process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("eopn") != -1 || _url.indexOf('eclose') != -1) {
+        reqmodule = "editor";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
       } else if (_url.indexOf("ropn") != -1 || _url.indexOf('rclose') != -1) {
         reqmodule = "report";
         _url = "/var/prism/webapp/server/sesHandler.node";
