@@ -726,7 +726,8 @@ if (module.parent != null) {
       let qryString = process.env.QUERY_STRING;
       // log.write("\nqryString=> " + qryString);
       if (encrypedUrl.indexOf("logincgi.node") != -1 ||
-        encrypedUrl.indexOf("opn.node") != -1) {
+        encrypedUrl.indexOf("opn.node") != -1  ||
+        encrypedUrl.indexOf("otpvld.node") != -1) {
         // let credentials = body.ldparam;
         // log.write("\nrequest.headers=> " + JSON.stringify(cgiNodeContext.request.headers));
         // log.write("\nrequest.server=> " + JSON.stringify(cgiNodeContext.request.server));
@@ -743,7 +744,85 @@ if (module.parent != null) {
         process.env.QUERY_STRING = qryString + "&" + Queryparser.stringify(encData);
       }
 
-      let cgiexec = `NODE_OPTIONS="--napi-modules --max-old-space-size=8096" node -p "require('${path.resolve(process.env.PATH_TRANSLATED)}').getResponse();"`;
+      let _url = path.resolve(process.env.PATH_TRANSLATED);
+      let reqmodule, openorclose;
+      qryString = process.env.QUERY_STRING;
+
+      openorclose = _url.indexOf("opn") != -1 ? "o" : "c";
+      if (_url.indexOf("sopn") != -1 || _url.indexOf('sclose') != -1) {
+        reqmodule = "summary";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("eopn") != -1 || _url.indexOf('eclose') != -1) {
+        reqmodule = "editor";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("ropn") != -1 || _url.indexOf('rclose') != -1) {
+        reqmodule = "report";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("topn") != -1 || _url.indexOf('tclose') != -1) {
+        reqmodule = "trade";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("dopn") != -1 || _url.indexOf('dclose') != -1) {
+        reqmodule = "dash";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("vopn") != -1 || _url.indexOf('vclose') != -1) {
+        reqmodule = "video";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
+      }
+
+      let prvlg1 = "", prvlg2 = "";
+      if (_url.indexOf("rtData") != -1) {
+        prvlg1 = "repprvlg";
+        prvlg2 = "replist";
+        _url = "/var/prism/webapp/server/dataHandler.node";
+        qryString += "&prvlg1=" + prvlg1 + "&prvlg2=" + prvlg2;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("edData") != -1) {
+        prvlg1 = "userprvlg";
+        prvlg2 = "editorprvlg";
+        _url = "/var/prism/webapp/server/dataHandler.node";
+        qryString += "&prvlg1=" + prvlg1 + "&prvlg2=" + prvlg2;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("rtDemo") != -1) {
+        prvlg1 = "repvideoprvlg";
+        prvlg2 = "repvideo";
+        _url = "/var/prism/webapp/server/dataHandler.node";
+        qryString += "&prvlg1=" + prvlg1 + "&prvlg2=" + prvlg2;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("tData") != -1) {
+        prvlg1 = "tuserprvlg";
+        prvlg2 = "tradeprvlg";
+        _url = "/var/prism/webapp/server/dataHandler.node";
+        qryString += "&prvlg1=" + prvlg1 + "&prvlg2=" + prvlg2;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("dashboard") != -1) {
+        prvlg1 = "dashprvlg";
+        prvlg2 = "dashlist";
+        _url = "/var/prism/webapp/server/dataHandler.node";
+        qryString += "&prvlg1=" + prvlg1 + "&prvlg2=" + prvlg2;
+        process.env.QUERY_STRING = qryString;
+      }
+
+      // if (execNode.indexOf("sopn.node") != -1  ||
+      //   execNode.indexOf("ropn.node") != -1 ||
+      //   execNode.indexOf("eopn.node") != -1 ||
+      //   execNode.indexOf("dopn.node") != -1 ||
+      //   execNode.indexOf("topn.node") != -1) {
+      //   execNode = "/var/prism/webapp/server/sesHandler.node";
+      // }
+
+      let cgiexec = `NODE_OPTIONS="--napi-modules --max-old-space-size=8096" node -p "require('${_url}').getResponse();"`;
       let exclude = [
         '/cgi-bin/ipset.node',
         '/cgi-bin/upload.node',
