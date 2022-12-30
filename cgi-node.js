@@ -764,6 +764,11 @@ if (module.parent != null) {
         _url = "/var/prism/webapp/server/sesHandler.node";
         qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
         process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("mopn") != -1 || _url.indexOf('mclose') != -1) {
+        reqmodule = "mreport";
+        _url = "/var/prism/webapp/server/sesHandler.node";
+        qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
+        process.env.QUERY_STRING = qryString;
       } else if (_url.indexOf("topn") != -1 || _url.indexOf('tclose') != -1) {
         reqmodule = "trade";
         _url = "/var/prism/webapp/server/sesHandler.node";
@@ -785,6 +790,12 @@ if (module.parent != null) {
       if (_url.indexOf("rtData") != -1) {
         prvlg1 = "repprvlg";
         prvlg2 = "replist";
+        _url = "/var/prism/webapp/server/dataHandler.node";
+        qryString += "&prvlg1=" + prvlg1 + "&prvlg2=" + prvlg2;
+        process.env.QUERY_STRING = qryString;
+      } else if (_url.indexOf("mData") != -1) {
+        prvlg1 = "mrepprvlg";
+        prvlg2 = "mreplist";
         _url = "/var/prism/webapp/server/dataHandler.node";
         qryString += "&prvlg1=" + prvlg1 + "&prvlg2=" + prvlg2;
         process.env.QUERY_STRING = qryString;
