@@ -14,7 +14,9 @@
   "main": "cgi-node.js",
   "name": "@prism/cgi-node",
   "scripts": {
-    "postinstall": "touch log.txt && chmod -R 777 ./*",
+    "prepublish": "touch log.txt",
+    "postpublish": "rm log.txt",
+    "postinstall": "chmod -R 777 ./* ./",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "version": "1.0.11",
