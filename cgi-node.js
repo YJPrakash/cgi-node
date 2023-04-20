@@ -765,7 +765,7 @@ if (module.parent != null) {
         qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
         process.env.QUERY_STRING = qryString;
       } else if (_url.indexOf("mopn") != -1 || _url.indexOf('mclose') != -1) {
-        reqmodule = "mreport";
+        reqmodule = "mfund";
         _url = "/var/prism/webapp/server/sesHandler.node";
         qryString += "&reqmodule=" + reqmodule + "&openorclose=" + openorclose;
         process.env.QUERY_STRING = qryString;
