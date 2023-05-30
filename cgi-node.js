@@ -1,7 +1,7 @@
 #!/usr/bin/env -S NODE_OPTIONS="--napi-modules --max-old-space-size=8096" node
 
 "use strict;"
-// process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 const CGI_ENV = {
   ...process.env
 };
@@ -624,6 +624,8 @@ const Prince = require('prince');
 const pdftk = require('node-pdftk');
 const util = require('util');
 const BUFF_MAX_LEN = require('buffer').constants.MAX_LENGTH;
+const nodemailer = require('nodemailer');
+
 const {
   createWriteStream,
   createReadStream,
@@ -833,7 +835,7 @@ if (module.parent != null) {
       //   execNode = "/var/prism/webapp/server/sesHandler.node";
       // }
 
-      let cgiexec = `NODE_OPTIONS="--napi-modules --max-old-space-size=8096" node -p "require('${_url}').getResponse();"`;
+      let cgiexec = `NODE_OPTIONS="--napi-modules --max-old-space-size=8096" node -p "let {getResponse, getotpmsg} = require('${_url}');console.log(${(_url.indexOf("logincgi.node") != -1)?"getResponse()+';;;'+getotpmsg()":"getResponse()"});"`;
       let exclude = [
         '/cgi-bin/ipset.node',
         '/cgi-bin/upload.node',
@@ -889,8 +891,10 @@ if (module.parent != null) {
         }
         if (resData != "") {
           // resData = Buffer.from(resData.trim(), 'ascii').toString('ascii');
+          if (resData.indexOf("undefined") != -1) resData = resData.split("undefined")[0];                    
+
           if (process.env.PATH_TRANSLATED.indexOf("resetPwd.node") != -1 || (process.env.PATH_TRANSLATED.indexOf("process.node") != -1 && body.rel == 'cusr')) {
-            let res = resData.indexOf("\t") != -1 ? resData.split("\t")[1].trim() : JSON.parse(resData).pdfName;
+            let res = resData.indexOf("\t") != -1 ? resData.split("\t")[1].trim() : JSON.parse(resData)?.pdfName;
             // res = res.trim();
             if (res == "") { } else {
               let html_name = "/var/prism/www/report/rep_html/" + res + ".html";
@@ -931,6 +935,59 @@ if (module.parent != null) {
           // log.write("\nresData=> " + resData);
           // if(headerValue.indexOf('json')!=-1) cgiNodeContext.response.json(JSON.parse(resData));
           // else{
+          if (process.env.PATH_TRANSLATED.indexOf("logincgi.node") != -1 ) {
+            let otpData = resData.split(";;;");
+            resData=otpData[0];
+            otpData=otpData[1];
+            let [ otpmsg, email ] = otpData.split("~");
+            let emailjson = require('/var/prism/data/App/Indexes/email.json');
+            let emaildecrypt={};
+            let decrypt = require('/var/prism/webapp/server/cryptnode.node');
+            Object.keys(emailjson).forEach(key => {
+              emaildecrypt[decrypt.getCrypt(key,"n")] = decrypt.getCrypt(emailjson[key],"n");
+            })
+            
+            let from_email = emaildecrypt.frm;
+            let to_email = email?.replace("undefined", "");
+            to_email.trim();
+            otpmsg = otpmsg?.replace("undefined", "");
+            otpmsg = otpmsg.split("\nPrism Portfolio Web Application Private Limited.");
+            otpemail ="\nSame OTP was Texted to your cellphone.\nPrism Portfolio Web Application Private Limited."
+            otpmsg = otpmsg[0]+otpemail;
+            // otpmsg.trim();
+            
+            if(otpmsg?.length > 0 && to_email?.length > 0) {
+              log.write("\n to_email " + to_email);
+
+              let transporter = nodemailer.createTransport({
+                host: emaildecrypt.ms,
+                port: emaildecrypt.msport,
+                auth: {
+                    user: emaildecrypt.uname,
+                    pass: emaildecrypt.pswd
+                }
+              });
+  
+              function sendMail(msgBody, subject) {
+                let message = {
+                    from: from_email,
+                    to: to_email,
+                    subject,
+                    text: msgBody
+                    // html: "<h1>Hello SMTP Email</h1>"
+                }
+                transporter.sendMail(message, function(err, info) {
+                    if (err) {
+                      // console.log(err)
+                    } else {
+                      // console.log(info);
+                    }
+                });
+              }
+              sendMail(otpmsg,"OTP for Prism Portfolio login.");
+            }
+          }
+          // if (resData.indexOf("undefined") != -1) resData = resData.split("undefined")[0];                    
           resData = Buffer.from(resData.trim());
           cgiNodeContext.response.write(resData);
           // cgiNodeContext.response.end();
