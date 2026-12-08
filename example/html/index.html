@@ -2,7 +2,7 @@
 <html>
 
 <head>
-  <title>Welcome to Express!</title>
+  <title>cgi-node examples</title>
   <style>
     body {
       width: 35em;
@@ -14,6 +14,21 @@
 
 <body>
   <h1>Welcome to Node CGI sample!</h1>
+  <h3>Views rendered by the cgi-node handler</h3>
+  <ul>
+    <li><a href="/views/about.ejs?title=About&body=Hello+EJS">/views/about.ejs</a></li>
+    <li><a href="/views/hello.jsx?name=JSX">/views/hello.jsx</a></li>
+    <li><a href="/views/dashboard.tsx?user=TSX">/views/dashboard.tsx</a></li>
+  </ul>
+  <h3>CGI scripts</h3>
+  <ul>
+    <li><a href="/cgi-bin/hello.cgi?greeting=hi">/cgi-bin/hello.cgi</a> (JSON)</li>
+    <li><a href="/cgi-bin/ejs-views.cgi">/cgi-bin/ejs-views.cgi</a> (response.render EJS)</li>
+    <li><a href="/cgi-bin/react-views.cgi?view=hello&name=Script">/cgi-bin/react-views.cgi</a> (response.render JSX/TSX)</li>
+    <li><a href="/cgi-bin/react-app.cgi">/cgi-bin/react-app.cgi</a> (TSX program) &middot; <a href="/cgi-bin/react-app.cgi?lang=jsx">JSX</a></li>
+  </ul>
+  <h3>Form post (urlencoded + multipart file upload)</h3>
+  <pre id="out"></pre>
 
   <form id="lForm" action="/cgi-bin/hello.cgi" method="POST" onsubmit="formSubmit(event)">
     <div style="display: table;"></div>
@@ -40,6 +55,7 @@
 
     function processData(res) {
       console.log(res);
+      out.textContent = JSON.stringify(res, null, 2);
     }
 
     function formSubmit(event) {
@@ -48,7 +64,6 @@
 
       fetchJSON('/cgi-bin/hello.cgi', {
         method: "POST",
-        contentType: "application/json",
         body: formData
       }).then(processData);
     }

@@ -1,7 +1,9 @@
-#!/usr/bin/babel-node --preset=["@babel/preset-modules", "@babel/preset-react", "@babel/preset-env"] --jsx=true
+#!/usr/bin/env node
+// A whole CGI program written in TSX (or JSX): register the loader, then require it.
+//   /cgi-bin/react-app.cgi          -> ../app/react-main.tsx
+//   /cgi-bin/react-app.cgi?lang=jsx -> ../app/react-main.jsx
+require('cgi-node/register');
+const path = require('path');
 
-// #!/usr/bin/ts-node-script --project=./tsconfig.json
-// #!/usr/bin/node --experimental-modules=true --input-type=module --harmony
-// #!/usr/bin/node
-
-require('./react-main.jsx');
+const lang = /(?:^|&)lang=jsx(?:&|$)/.test(process.env.QUERY_STRING || '') ? 'jsx' : 'tsx';
+require(path.join(__dirname, '..', 'app', `react-main.${lang}`));

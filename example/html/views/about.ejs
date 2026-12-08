@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title><%= typeof title !== 'undefined' ? title : 'About' %></title>
+</head>
+<body class="container">
+  <%- include('partials/header') %>
+  <h1><%= typeof body !== 'undefined' ? body : 'Welcome to EJS' %></h1>
+  <% if (typeof request !== 'undefined') { %>
+    <p>Method: <%= request.method %> &middot; Client IP: <%= request.ip %></p>
+  <% } %>
+</body>
+</html>

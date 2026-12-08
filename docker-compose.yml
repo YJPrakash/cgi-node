@@ -1,0 +1,23 @@
+services:
+  cgi-node:
+    build:
+      context: .
+      target: example
+      args:
+        NODE_VERSION: "14.21.3"
+        UBUNTU_VERSION: "20.04"
+    image: cgi-node:node14-ubuntu20.04
+    container_name: cgi-node
+    ports:
+      - "${CGI_NODE_PORT:-8080}:80"
+    environment:
+      CGI_NODE_DEBUG: "1"
+    volumes:
+      # Live-edit the example site without rebuilding.
+      - ./example/html:/var/www/html
+      - ./example/cgi-bin:/var/www/cgi-bin
+      - ./example/app:/var/www/app
+      # Live-edit the library itself:
+      # - ./lib:/usr/local/lib/node_modules/cgi-node/lib:ro
+      # - ./cgi-node.js:/usr/local/lib/node_modules/cgi-node/cgi-node.js:ro
+    restart: unless-stopped

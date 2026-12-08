@@ -1,22 +1,15 @@
 #!/usr/bin/env node
+// Plain CGI script: echoes the parsed request as JSON (GET query, urlencoded/JSON/multipart POST).
+const CgiHttpContext = require('cgi-node');
+const { request, response } = new CgiHttpContext();
 
-const CgiHttpContext = require('./cgi-node');
-const cgi = new CgiHttpContext();
-
-let {request, response} = cgi;
-
-function main(){
-  // Response with JSON;
+request.readPost(function main() {
   response.json({
-    succuess: 'OK'
+    success: 'OK',
+    method: request.method,
+    ip: request.ip,
+    body: request.body,
+    files: request.files.map(({ name, filename, type, size }) => ({ name, filename, type, size })),
   });
   response.end();
-}
-
-if(request.method == 'GET'){
-  main();
-} else if (request.method == 'POST') {
-  request.readPost(main);
-}
-// request.readPost(main);
-
+});
