@@ -82,7 +82,11 @@ RUN a2enmod cgid actions \
 
 EXPOSE 80
 STOPSIGNAL SIGWINCH
-CMD ["apache2ctl", "-D", "FOREGROUND"]
+# An unclean stop (host reboot, docker kill) leaves apache2.pid and the mod_cgid
+# socket (cgisock.<pid>) behind. Apache reuses the same pid on the next start,
+# cgid cannot bind its socket, and every CGI request returns 503
+# ("ScriptSock ... does not exist"). Clear them before starting.
+CMD ["sh", "-c", "rm -f /var/run/apache2/apache2.pid /var/run/apache2/cgisock.* && exec apache2ctl -D FOREGROUND"]
 
 # ---------------------------------------------------------------------------
 FROM base AS example
